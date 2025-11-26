@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   },
   countdown: {
     borderRadius: 22,
-    backgroundColor: Colors.light.card,
+    backgroundColor: Colors.light.surface,
     padding: 16,
     alignItems: 'center',
     borderWidth: 1,

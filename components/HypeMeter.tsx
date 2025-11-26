@@ -1,3 +1,4 @@
+import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Colors } from '@/constants/theme';
@@ -9,6 +10,10 @@ type Props = {
 };
 
 export function HypeMeter({ score, label, copy }: Props) {
+  const animatedBar = useAnimatedStyle(() => ({
+    width: withSpring(`${score}%`),
+  }));
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -16,7 +21,7 @@ export function HypeMeter({ score, label, copy }: Props) {
         <Text style={styles.score}>{score}</Text>
       </View>
       <View style={styles.barTrack}>
-        <View style={[styles.barFill, { width: `${score}%` }]} />
+        <Animated.View style={[styles.barFill, animatedBar]} />
       </View>
       <Text style={styles.copy}>{copy}</Text>
     </View>
@@ -26,13 +31,13 @@ export function HypeMeter({ score, label, copy }: Props) {
 const styles = StyleSheet.create({
   container: {
     borderRadius: 24,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.light.surface,
     padding: 20,
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
+    shadowColor: Colors.light.shadow,
+    shadowOpacity: 0.08,
     shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 4,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 5,
     gap: 12,
   },
   header: {
@@ -67,4 +72,5 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
 });
+
 

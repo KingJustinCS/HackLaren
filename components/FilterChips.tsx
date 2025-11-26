@@ -1,3 +1,4 @@
+import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Colors } from '@/constants/theme';
@@ -14,14 +15,19 @@ export function FilterChips({ filters, active, onSelect }: Props) {
     <View style={styles.row}>
       {filters.map((filter) => {
         const isActive = filter === active;
+        const animatedStyle = useAnimatedStyle(() => ({
+          transform: [{ scale: withSpring(isActive ? 1.04 : 1) }],
+        }));
+
         return (
-          <Pressable
-            key={filter}
-            onPress={() => onSelect(filter)}
-            style={[styles.chip, isActive && styles.chipActive]}
-          >
-            <Text style={[styles.text, isActive && styles.textActive]}>{filter}</Text>
-          </Pressable>
+          <Animated.View key={filter} style={animatedStyle}>
+            <Pressable
+              onPress={() => onSelect(filter)}
+              style={[styles.chip, isActive && styles.chipActive]}
+            >
+              <Text style={[styles.text, isActive && styles.textActive]}>{filter}</Text>
+            </Pressable>
+          </Animated.View>
         );
       })}
     </View>
@@ -40,11 +46,16 @@ const styles = StyleSheet.create({
     borderColor: Colors.light.border,
     paddingHorizontal: 18,
     paddingVertical: 8,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.light.surface,
   },
   chipActive: {
     backgroundColor: Colors.light.accentSoft,
     borderColor: Colors.light.accent,
+    shadowColor: Colors.light.shadow,
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
   text: {
     fontSize: 14,

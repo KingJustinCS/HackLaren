@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     color: Colors.light.text,
   },
   sectionGhost: {
-    backgroundColor: Colors.light.card,
+    backgroundColor: Colors.light.surface,
     borderRadius: 28,
     marginHorizontal: 16,
   },

@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import Animated, { FadeInUp, FadeOutDown } from 'react-native-reanimated';
 import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Colors } from '@/constants/theme';
@@ -31,18 +32,20 @@ export default function CatalogueScreen() {
         </View>
 
         {filteredEvents.map((event) => (
-          <EventCard
-            key={event.id}
-            event={event}
-            onPress={() =>
-              router.push({
-                pathname: '/event/[id]',
-                params: { id: event.id },
-              })
-            }
-            onFavorite={() => toggleFavorite(event.id)}
-          />
+          <Animated.View key={event.id} entering={FadeInUp.delay(80)} exiting={FadeOutDown}>
+            <EventCard
+              event={event}
+              onPress={() =>
+                router.push({
+                  pathname: '/event/[id]',
+                  params: { id: event.id },
+                })
+              }
+              onFavorite={() => toggleFavorite(event.id)}
+            />
+          </Animated.View>
         ))}
+
 
         <View style={styles.footer}>
           <Text style={styles.footerHeadline}>Need a custom drop?</Text>
@@ -99,7 +102,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     borderRadius: 24,
     padding: 20,
-    backgroundColor: Colors.light.card,
+    backgroundColor: Colors.light.surface,
     borderWidth: 1,
     borderColor: Colors.light.border,
     gap: 6,

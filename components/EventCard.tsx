@@ -1,5 +1,6 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { interpolate, interpolateColor, useAnimatedStyle, useDerivedValue, withSpring } from 'react-native-reanimated';
+import { BlurView } from 'expo-blur';
+import { Image, ImageBackground, ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 import type { EventItem } from '@/data/events';
@@ -11,61 +12,104 @@ type Props = {
 };
 
 export function EventCard({ event, onPress, onFavorite }: Props) {
+  const coverSource: ImageSourcePropType = typeof event.cover === 'string' ? { uri: event.cover } : event.cover;
+  const pulse = useDerivedValue(() => withSpring(event.isFavorite ? 1 : 0));
+
+  const animatedBubble = useAnimatedStyle(() => {
+    return {
+      transform: [{ scale: interpolate(pulse.value, [0, 1], [1, 1.1]) }],
+      backgroundColor: interpolateColor(pulse.value, [0, 1], ['rgba(0,0,0,0.28)', Colors.light.accent]),
+    };
+  });
+
+  const animatedCard = useAnimatedStyle(() => ({
+    transform: [{ scale: withSpring(1) }],
+  }));
+
   return (
-    <Pressable style={({ pressed }) => [styles.card, pressed && styles.cardPressed]} onPress={onPress}>
-      <LinearGradient
-        colors={[event.heroColor, event.heroAccent]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.gradient}
-      />
+    <Animated.View style={[styles.card, animatedCard]}>
+      <Pressable style={({ pressed }) => [styles.touch, pressed && styles.cardPressed]} onPress={onPress}>
+        <ImageBackground
+          source={coverSource}
+          style={styles.media}
+          imageStyle={[styles.image, styles.imageZoom]}
+          resizeMode="cover"
+          defaultSource={require('@/assets/images/icon.png')}
+        >
+          <View style={styles.overlay} />
 
-      <View style={styles.topRow}>
-        <View>
-          <Text style={styles.tagline}>{event.tagline}</Text>
-          <Text style={styles.title}>{event.title}</Text>
-        </View>
-        <Pressable style={styles.hypeBubble} onPress={onFavorite}>
-          <Text style={styles.hypeLabel}>{event.category}</Text>
-          <Text style={styles.hypeScore}>{event.isFavorite ? '★' : event.hypeScore}</Text>
-        </Pressable>
-      </View>
+          <View style={styles.topRow}>
+            <View>
+              <Text style={styles.tagline}>{event.tagline}</Text>
+              <Text style={styles.title}>{event.title}</Text>
+            </View>
+            <Animated.View style={[styles.hypeBubble, animatedBubble]}>
+              <Text style={styles.hypeLabel}>{event.category}</Text>
+              <Pressable onPress={onFavorite}>
+                <Text style={styles.hypeScore}>{event.isFavorite ? '★' : event.hypeScore}</Text>
+              </Pressable>
+            </Animated.View>
+          </View>
 
-      <View style={styles.metaRow}>
-        <Text style={styles.metaText}>{event.city}</Text>
-        <View style={styles.dot} />
-        <Text style={styles.metaText}>
-          {new Date(event.startTime).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-        </Text>
-      </View>
+          <View style={styles.metaRow}>
+            <Text style={styles.metaText}>{event.city}</Text>
+            <View style={styles.dot} />
+            <Text style={styles.metaText}>
+              {new Date(event.startTime).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+            </Text>
+          </View>
 
-      <View style={styles.footer}>
-        <Image source={{ uri: event.cover }} style={styles.cover} />
-        <View style={styles.footerCopy}>
-          <Text style={styles.footerTitle}>{event.venue}</Text>
-          <Text style={styles.footerTag}>{event.tags.slice(0, 2).join(' · ')}</Text>
-        </View>
-        <View style={styles.cta}>
-          <Text style={styles.ctaText}>View</Text>
-        </View>
-      </View>
-    </Pressable>
+          <BlurView intensity={40} tint="light" style={styles.footer}>
+            <Image source={coverSource} style={styles.cover} />
+            <View style={styles.footerCopy}>
+              <Text style={styles.footerTitle}>{event.venue}</Text>
+              <Text style={styles.footerTag}>{event.tags.slice(0, 2).join(' · ')}</Text>
+            </View>
+            <Pressable style={styles.cta}>
+              <Text style={styles.ctaText}>View drop</Text>
+            </Pressable>
+          </BlurView>
+        </ImageBackground>
+      </Pressable>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 28,
-    marginBottom: 18,
+    borderRadius: 32,
+    marginBottom: 20,
+    shadowColor: Colors.light.shadow,
+    shadowOpacity: 0.15,
+    shadowRadius: 28,
+    shadowOffset: { width: 0, height: 14 },
+    elevation: 8,
+  },
+  touch: {
+    borderRadius: 32,
     overflow: 'hidden',
-    backgroundColor: '#000',
+    minHeight: 210,
+    width: '100%',
   },
   cardPressed: {
-    transform: [{ scale: 0.99 }],
-    opacity: 0.95,
+    opacity: 0.92,
   },
-  gradient: {
+  media: {
+    borderRadius: 32,
+    overflow: 'hidden',
+    height: 234,
+    width: '100%',
+    justifyContent: 'flex-end',
+  },
+  image: {
+    borderRadius: 32,
+  },
+  imageZoom: {
+    transform: [{ scale: 1.08 }],
+  },
+  overlay: {
     ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(6,10,16,0.18)',
   },
   topRow: {
     paddingHorizontal: 24,
@@ -91,7 +135,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 20,
-    backgroundColor: 'rgba(0,0,0,0.28)',
     alignItems: 'center',
   },
   hypeLabel: {
@@ -123,11 +166,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.65)',
   },
   footer: {
-    marginTop: 22,
-    marginBottom: 20,
     marginHorizontal: 18,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    marginBottom: 18,
+    borderRadius: 24,
     flexDirection: 'row',
     alignItems: 'center',
     padding: 14,
@@ -154,10 +195,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 18,
     borderRadius: 999,
-    backgroundColor: Colors.light.background,
+    backgroundColor: Colors.light.accent,
   },
   ctaText: {
-    color: Colors.light.text,
+    color: '#fff',
     fontWeight: '600',
     fontSize: 15,
   },

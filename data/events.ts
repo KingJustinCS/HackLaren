@@ -21,7 +21,7 @@ export type EventItem = {
   heroColor: string;
   heroAccent: string;
   hypeScore: number;
-  cover: string;
+  cover: string | number;
   metrics: {
     views: number;
     buyers: number;
@@ -46,7 +46,7 @@ export const events: EventItem[] = [
     heroColor: '#1b2357',
     heroAccent: '#ffd0f7',
     hypeScore: 96,
-    cover: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=900&q=80',
+    cover: require('../assets/images/twice.jpg'),
     metrics: {
       views: 5200,
       buyers: 1800,
@@ -86,7 +86,7 @@ export const events: EventItem[] = [
     heroColor: '#2f0b22',
     heroAccent: '#ffa8c9',
     hypeScore: 90,
-    cover: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=80',
+    cover: 'https://images.unsplash.com/photo-1514525253161-39d7d1a00a39?auto=format&fit=crop&w=1200&q=80',
     metrics: {
       views: 4100,
       buyers: 1500,
@@ -126,7 +126,7 @@ export const events: EventItem[] = [
     heroColor: '#14322f',
     heroAccent: '#aad4ff',
     hypeScore: 82,
-    cover: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=80',
+    cover: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80',
     metrics: {
       views: 2500,
       buyers: 820,
@@ -166,7 +166,7 @@ export const events: EventItem[] = [
     heroColor: '#201f48',
     heroAccent: '#8ef1ff',
     hypeScore: 75,
-    cover: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=80',
+    cover: 'https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?auto=format&fit=crop&w=1200&q=80',
     metrics: {
       views: 1900,
       buyers: 640,
